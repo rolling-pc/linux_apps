@@ -151,4 +151,5 @@ Note: the ini files are seeded into `/etc/rolling/config_file/` at runtime (post
   Fixed several known issues.<br>
 - version 1.0.5<br>
   Comply with Debian policy: each service ships its own binary redistribution
-  license.<br>
+  - version 1.0.6<br>
+  Remove derived source code of dimdecode and add redistribution license statement.<br>
