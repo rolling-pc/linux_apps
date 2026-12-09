@@ -209,6 +209,9 @@ macro(rolling_linux_configure_deb_package)
     #   rolling_flash  : glib, libxml2, libfwupd
     #   rolling_helper : glib, libmbim-glib, libudev, libstdc++
     #   rolling_ma     : glib, libmbim-glib, libmm-glib
+    #                    (also invokes the external "dmidecode" tool
+    #                    at run time to read the SMBIOS SKU Number;
+    #                    dmidecode is declared as a run-time Depends)
     # The SONAME-encoded package names (libxml2-16, libfwupd3,
     # libmbim-glib4, ...) match Ubuntu 26.04; re-check them against the
     # target release's package database when that changes.
@@ -217,7 +220,7 @@ macro(rolling_linux_configure_deb_package)
     # which the maintainer scripts use instead of raw systemctl
     # (Policy 9.3.x, upstream review 2026-11).
     set(_rolling_deb_runtime_depends
-        "init-system-helpers, libc6, modemmanager, libmm-glib0, libglib2.0-0, libxml2-16, libfwupd3, libmbim-glib4 (>= 1.18), libudev1, libstdc++6, libgcc-s1")
+        "init-system-helpers, libc6, modemmanager, dmidecode, libmm-glib0, libglib2.0-0, libxml2-16, libfwupd3, libmbim-glib4 (>= 1.18), libudev1, libstdc++6, libgcc-s1")
     set(CPACK_DEBIAN_PACKAGE_DEPENDS "${_rolling_deb_runtime_depends}")
     message(STATUS "Debian package depends: ${CPACK_DEBIAN_PACKAGE_DEPENDS}")
 endmacro()

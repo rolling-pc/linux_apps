@@ -14,6 +14,10 @@ by the Free Software Foundation; either version 2.1 of the License, or
 (at your option) any later version.  The full text of the license is
 reproduced in "SECTION A: GNU LESSER GENERAL PUBLIC LICENSE VERSION
 2.1" of the top-level LICENSE file (kept verbatim in COPYING).
+Redistribution of the unmodified binary without providing the
+corresponding source is additionally permitted by the "Rolling
+Wireless Binary Redistribution Permission" in SECTION C of the
+top-level LICENSE file.
 
 This directory ships the binary in executable form only: the
 translation units it was built from are not published in this

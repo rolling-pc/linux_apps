@@ -28,8 +28,8 @@ Licensing is described in one place, the top-level LICENSE file:
   later (LGPL-2.1-or-later); see LICENSE "SECTION A" (same text in
   COPYING).  Exception: application/include/common/rolling_list.h is
   GPL-2 (derived from the Linux kernel); third-party code incorporated
-  into the binaries (dmidecode -> GPL-2, iniparser / safestringlib ->
-  MIT) keeps its own license, as recorded in each service directory's
+  into the binaries (iniparser / safestringlib -> MIT) keeps its own
+  license, as recorded in each service directory's
   LICENSE copy (application/rolling_config_service/LICENSE, ...).
 
   Each service directory ships a LICENSE copy listing the size and

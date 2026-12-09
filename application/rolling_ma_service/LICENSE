@@ -12,30 +12,33 @@ by the Free Software Foundation; either version 2.1 of the License, or
 (at your option) any later version.  The full text of the license is
 reproduced in "SECTION A: GNU LESSER GENERAL PUBLIC LICENSE VERSION
 2.1" of the top-level LICENSE file (kept verbatim in COPYING).
+Redistribution of the unmodified binary without providing the
+corresponding source is additionally permitted by the "Rolling
+Wireless Binary Redistribution Permission" in SECTION C of the
+top-level LICENSE file.
 
 This directory ships the binary in executable form only: the
 translation units it was built from (rolling_ma_main.c,
-rolling_ma_at.c, sha256.c, dmidecode.c) are not published in this
-repository.  Verify a redistributed copy against the digest below to
-establish that it is unmodified.
+rolling_ma_at.c, sha256.c) are not published in this repository.
+No third-party code is incorporated into the binary.  Verify a
+redistributed copy against the digest below to establish that it is
+unmodified.
 
     File                                            Size (bytes)  SHA-256
     ----------------------------------------------------------------------
-    rolling_ma                                             73696      635a1b0d306be1141e881ce8663a575d3f2af79d11b24141121b9f021a870dee
+    rolling_ma                                             69072      6a0951d3b0584e3b9911f6e533cb606b291b28105df2ccbed5aeb4f885383a02
 
     Installed by the package as:
         /usr/bin/rolling_ma
 
-Third-party notice: rolling_ma incorporates code derived from
-dmidecode, which is licensed under the GNU General Public License,
-version 2, by its original authors (the binary references
-dmidecode.c and the SMBIOS type-1 "SKU Number" lookup it performs).
-The GPL-2 applies to that incorporated code; the corresponding
-source code is made available on written request, as required by
-section 3 of the GNU GPL version 2, by:
-
-    Qifeng Liu <qifeng.liu@rollingwireless.com>
+Third-party notice: rolling_ma does not incorporate any dmidecode
+source code.  It obtains the SMBIOS type-1 "SKU Number" by invoking
+the external dmidecode tool at run time (licensed under the GNU
+General Public License, version 2, and shipped separately by the
+system "dmidecode" package, which is declared as a package
+dependency) and parsing its textual output; the two programs
+communicate only as separate processes.
 
 ========================================================================
-SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-2.0-or-later
+SPDX-License-Identifier: LGPL-2.1-or-later
 ========================================================================
