@@ -26,18 +26,16 @@ unmodified.
 
     File                                            Size (bytes)  SHA-256
     ----------------------------------------------------------------------
-    rolling_ma                                             69072      6a0951d3b0584e3b9911f6e533cb606b291b28105df2ccbed5aeb4f885383a02
+    rolling_ma                                             73128      4b7af0a478d54c17ceb71abe98f35739397175a51124da407e28ec780f20be72
 
     Installed by the package as:
         /usr/bin/rolling_ma
 
-Third-party notice: rolling_ma does not incorporate any dmidecode
-source code.  It obtains the SMBIOS type-1 "SKU Number" by invoking
-the external dmidecode tool at run time (licensed under the GNU
-General Public License, version 2, and shipped separately by the
-system "dmidecode" package, which is declared as a package
-dependency) and parsing its textual output; the two programs
-communicate only as separate processes.
+Third-party notice: rolling_ma does not incorporate any third-party
+source code.  It obtains the SMBIOS type-1 "SKU Number" by reading the
+kernel-exported sysfs attribute /sys/class/dmi/id/product_sku at run
+time; no external tool is invoked, so no dmidecode code is part of the
+binary and the package declares no dmidecode dependency.
 
 ========================================================================
 SPDX-License-Identifier: LGPL-2.1-or-later

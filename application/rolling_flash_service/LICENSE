@@ -26,7 +26,7 @@ establish that it is unmodified.
 
     File                                            Size (bytes)  SHA-256
     ----------------------------------------------------------------------
-    rolling_flash                                        193640      0b89f6471b6f406bdad3d460cef34d0e2ba40ef9c955e006431cfc3d018e092f
+    rolling_flash                                        197888      4a06a2188bcb29c91bf6060b9bc165243ccc274443cfbda6f54c75e452b18f2e
 
     Installed by the package as:
         /usr/bin/rolling_flash

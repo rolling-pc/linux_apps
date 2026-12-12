@@ -590,12 +590,11 @@ LICENSE copy:
 
     rolling_ma:     does not incorporate third-party code in compiled
                     form.  It obtains the SMBIOS type-1 "SKU Number"
-                    by invoking the external dmidecode tool (GPL-2,
-                    shipped separately by the system "dmidecode"
-                    package, declared as a package dependency) at run
-                    time and parsing its textual output; the two
-                    programs communicate only as separate processes,
-                    so no dmidecode code is part of the binary.
+                    by reading the kernel-exported sysfs attribute
+                    /sys/class/dmi/id/product_sku at run time; no
+                    external tool is invoked, so no dmidecode code is
+                    part of the binary and the package declares no
+                    dmidecode dependency.
 
     rolling_config: incorporates code derived from iniparser, licensed
                     under the MIT License (Copyright (c) 2000-2011 by
@@ -653,14 +652,14 @@ MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 Appendix A: covered Binaries (size in bytes / SHA-256)
 ------------------------------------------------------
     application/rolling_config_service/rolling_config
-        195144   1d1e47c9e9a0807dcf4b649e5d97dd407451124055321dae0ecbbc4f6eb67200
+        195296   f3f58e1cf6552077f0412140d3d1da2caf5b425c37668932d0c1beafa84a1b6a
     application/rolling_flash_service/rolling_flash
-        193640   0b89f6471b6f406bdad3d460cef34d0e2ba40ef9c955e006431cfc3d018e092f
+        197888   4a06a2188bcb29c91bf6060b9bc165243ccc274443cfbda6f54c75e452b18f2e
     application/rolling_helper_service/helper_set/rw350r_dell/rolling_helper
         322864   0edb395422652912f8c330f11f15d31b71adca3410b2829809da59d8ab4d5891
     application/rolling_helper_service/helper_set/rw350r_lenovo/rolling_helper
         322864   a2114ca1bab196a0e694be97f15797cf52d1bcf1bdb8fc34b1c722265f823b6b
     application/rolling_ma_service/rolling_ma
-         69072   6a0951d3b0584e3b9911f6e533cb606b291b28105df2ccbed5aeb4f885383a02
+         73128   4b7af0a478d54c17ceb71abe98f35739397175a51124da407e28ec780f20be72
 
 ========================================================================

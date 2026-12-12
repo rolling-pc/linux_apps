@@ -122,6 +122,7 @@ When you install the deb package (built via the `install` script or debian packa
 - **Binaries:** `/usr/bin/` (rolling_config, rolling_flash, rolling_ma; rolling_helper is a generated DMI-dispatch wrapper)
 - **OEM helper variants:** `/usr/lib/rolling/rolling_helper_service/helper_set/<project>_<oem>/rolling_helper` — every OEM's binary ships; `/usr/bin/rolling_helper` execs the one matching the machine vendor (DMI). An unknown vendor fails loudly instead of running a wrong-OEM helper.
 - **Third-party libraries:** resolved from the system at run time via the declared package dependencies (libglib2.0-0, libxml2-16, libfwupd3, libmbim-glib4, libudev1, libmm-glib0, libstdc++6, ...); no private copies are bundled and the binaries are not modified at packaging time.
+- **Machine identification (DMI):** read from sysfs at run time — `rolling_ma` reads the SMBIOS SKU Number from `/sys/class/dmi/id/product_sku`, `rolling_config` and `rolling_flash` read `/sys/class/dmi/id/<field>` and `/sys/firmware/dmi/tables/DMI`. No external `dmidecode` tool is invoked and the package does not depend on it.
 - **Configuration templates:** `/usr/share/linux-apps/config_set/<project>_<oem>/` and `/usr/share/linux-apps/flash_set/<project>_<oem>/` — every OEM's ini files ship as templates; the matching set is seeded into `/etc/rolling/config_file/...` by `/usr/share/linux-apps/seed_config.sh` (called by the postinst and by the `rolling_seed_config.service` first-boot oneshot). Seeded files are NOT dpkg conffiles: seeding never overwrites an existing file, so operator edits survive upgrades; `purge` removes them with `/etc/rolling`.
 - **Runtime data (fcc-unlock scripts, fwupd quirk):** `/usr/share/linux-apps/` (package-name directory per FHS; Canonical review 2026-11)
 - **udev rules (usr/lib/udev/rules.d/):** installed by the CMake build; ModemManager/fwupd read them from there.
@@ -138,6 +139,7 @@ Note: the ini files are seeded into `/etc/rolling/config_file/` at runtime (post
   14c3:4d75 : /usr/lib/x86_64-linux-gnu/ModemManager/fcc-unlock.d (symlink to the shipped script)
 - working:<br>
   rolling_ma while be call by Modemmanager, when Modemmanager detect the modem is locked.<br>
+  rolling_ma reads the machine SKU from `/sys/class/dmi/id/product_sku`; it does not invoke any external tool.<br>
   The shipped scripts dispatch on the machine vendor (DMI): Dell machines run rolling_ma; Lenovo machines are unlocked by an external vendor tool.
 
 # Release history
