@@ -4,8 +4,11 @@ This is a Rolling Linux apps set project for WWAN devices.<br>
   **Config service:** OEM configuration function.<br>
   **Helper service:** provides D-Bus API for Flash/Ma/Config service.<br>
   **Ma service:** provides the rolling_ma binary (ModemManager FCC unlock helper).<br>
-  Note: all four services are shipped as prebuilt binaries only; the service
-  implementation sources are not published in this repository.
+  **Notify agent:** user-session agent that displays the firmware upgrade
+  notifications broadcast by the helper service on the system bus.<br>
+  Note: all four services and the notification agent are shipped as prebuilt
+  binaries only; the service implementation sources are not published in this
+  repository.
   Note: since 2.1.11 the package is UNIVERSAL -- one package per project
   (e.g. `linux-apps-mtk-rw350r`) covers every OEM.  All OEM-specific assets
   ship inside it and are selected at runtime via the machine vendor (DMI):
@@ -21,22 +24,19 @@ This is a Rolling Linux apps set project for WWAN devices.<br>
 # License
 Licensing is described in one place, the top-level LICENSE file:
 
-  The whole project -- the published files (*.h, CMakeLists.txt, script/,
+  The whole project -- the published files (CMakeLists.txt, script/,
   cmake_config/, rw350r_config/) AND the four prebuilt service executables
-  (rolling_config, rolling_flash, rolling_helper, rolling_ma) -- is
+  (rolling_config, rolling_flash, rolling_helper, rolling_ma) plus the
+  user-session notification agent (rolling_notify_agent) -- is
   licensed under the GNU Lesser General Public License, version 2.1 or
   later (LGPL-2.1-or-later); see LICENSE "SECTION A" (same text in
-  COPYING).  Exception: application/include/common/rolling_list.h is
-  GPL-2 (derived from the Linux kernel); third-party code incorporated
-  into the binaries (iniparser / safestringlib -> MIT) keeps its own
-  license, as recorded in each service directory's
-  LICENSE copy (application/rolling_config_service/LICENSE, ...).
+  COPYING). Third-party code incorporated into the binaries (iniparser / safestringlib -> MIT) keeps its own license, as recorded in each service directory's LICENSE copy (application/rolling_config_service/LICENSE, ...).
 
   Each service directory ships a LICENSE copy listing the size and
   SHA-256 digest of the binaries it covers, so a redistributed copy can
   be verified against the exact artefacts.
 
-  Debian note: the four service executables ship in binary form only --
+  Debian note: the four service executables and the notification agent ship in binary form only --
   the service implementation sources (*.c / *.cc) are not published in
   this repository, so the binaries cannot be rebuilt from this tree.
   Even though they carry the LGPL-2.1+ license, the missing preferred
@@ -58,7 +58,7 @@ Licensing is described in one place, the top-level LICENSE file:
 # Building on Ubuntu
 
 This is a binary-only tree: no compilation is needed, the four service
-executables ship prebuilt in application/rolling_*_service/.
+executables and the notification agent ship prebuilt in application/rolling_*_service/.
 
 ## 1. Install
 
@@ -106,7 +106,6 @@ package.
   sudo systemctl enable rolling_helper.service<br>
   sudo systemctl enable rolling_flash.service<br>
   sudo systemctl enable rolling_config.service<br>
-  sudo systemctl enable rolling_ma.service<br>
   **Note:** This step must be done so that systemd can find and start the service.<br>
 - Start service:<br>
   sudo systemctl start rolling_xxx.service<br>
@@ -119,16 +118,17 @@ package.
 
 When you install the deb package (built via the `install` script or debian packaging), files are copied to the system directories:
 
-- **Binaries:** `/usr/bin/` (rolling_config, rolling_flash, rolling_ma; rolling_helper is a generated DMI-dispatch wrapper)
+- **Binaries:** `/usr/bin/` (rolling_config, rolling_flash, rolling_ma, rolling_notify_agent; rolling_helper is a generated DMI-dispatch wrapper)
 - **OEM helper variants:** `/usr/lib/rolling/rolling_helper_service/helper_set/<project>_<oem>/rolling_helper` — every OEM's binary ships; `/usr/bin/rolling_helper` execs the one matching the machine vendor (DMI). An unknown vendor fails loudly instead of running a wrong-OEM helper.
-- **Third-party libraries:** resolved from the system at run time via the declared package dependencies (libglib2.0-0, libxml2-16, libfwupd3, libmbim-glib4, libudev1, libmm-glib0, libstdc++6, ...); no private copies are bundled and the binaries are not modified at packaging time.
+- **Third-party libraries:** resolved from the system at run time via the declared package dependencies (libglib2.0-0t64, libxml2-16, libmbim-glib4, libudev1, libmm-glib0, libstdc++6, ...); no private copies are bundled and the binaries are not modified at packaging time. `fwupd` is not a dependency (no binary links libfwupd; the quirk is only linked when fwupd is already installed).
 - **Machine identification (DMI):** read from sysfs at run time — `rolling_ma` reads the SMBIOS SKU Number from `/sys/class/dmi/id/product_sku`, `rolling_config` and `rolling_flash` read `/sys/class/dmi/id/<field>` and `/sys/firmware/dmi/tables/DMI`. No external `dmidecode` tool is invoked and the package does not depend on it.
 - **Configuration templates:** `/usr/share/linux-apps/config_set/<project>_<oem>/` and `/usr/share/linux-apps/flash_set/<project>_<oem>/` — every OEM's ini files ship as templates; the matching set is seeded into `/etc/rolling/config_file/...` by `/usr/share/linux-apps/seed_config.sh` (called by the postinst and by the `rolling_seed_config.service` first-boot oneshot). Seeded files are NOT dpkg conffiles: seeding never overwrites an existing file, so operator edits survive upgrades; `purge` removes them with `/etc/rolling`.
-- **Runtime data (fcc-unlock scripts, fwupd quirk):** `/usr/share/linux-apps/` (package-name directory per FHS; Canonical review 2026-11)
+- **Runtime data (fcc-unlock scripts, fwupd quirk, notification agent desktop file):** `/usr/share/linux-apps/` (package-name directory per FHS; Canonical review 2026-11)
+- **Notification agent (user session):** `/usr/bin/rolling_notify_agent` is started in each desktop session by the XDG autostart symlink `/etc/xdg/autostart/rolling-notify-agent.desktop` (created by the postinst), which points at the dpkg-owned `/usr/share/linux-apps/rolling_notify_agent_service/rolling-notify-agent.desktop`. The agent receives the upgrade notifications broadcast by `rolling_helper` on the system bus. It is not a systemd system service.
 - **udev rules (usr/lib/udev/rules.d/):** installed by the CMake build; ModemManager/fwupd read them from there.
 - **systemd units:** `/usr/lib/systemd/system/rolling_*.service`.  The `LD_LIBRARY_PATH=...:/usr/local/lib` runtime variable used to live in a rolling_*.d/env.conf drop-in under /usr (review 2026-11 FHS compliance issue); it is now inlined as a plain `Environment=` directive in each unit, so no drop-in directory is staged.
 - **D-Bus policy:** `/usr/share/dbus-1/system.d/com.rolling.helper.conf`
-- **Manual pages:** `/usr/share/man/man8/` (rolling_config, rolling_flash, rolling_helper, rolling_ma) and `/usr/share/man/man5/` (rwwwanConfig.ini, FwUpdate.ini) — view with e.g. `man 8 rolling_config`, `man 5 rwwwanConfig.ini`
+- **Manual pages:** `/usr/share/man/man1/` (rolling_notify_agent), `/usr/share/man/man8/` (rolling_config, rolling_flash, rolling_helper, rolling_ma) and `/usr/share/man/man5/` (rwwwanConfig.ini, FwUpdate.ini) — view with e.g. `man 1 rolling_notify_agent`, `man 8 rolling_config`, `man 5 rwwwanConfig.ini`
 
 Note: the ini files are seeded into `/etc/rolling/config_file/` at runtime (postinst best-effort + `rolling_seed_config.service` oneshot while the config is missing; never overwritten once present); the runtime state directories `/var/lib/rolling/run` and `/var/lib/rolling/rolling_fw_pkg` are created by the postinst (their paths are compiled into the binaries). When upgrading from a pre-2.1.12 revision, the preinst carries over operator-edited ini files from the legacy `/etc/opt/rolling` layout. When upgrading from a 2.x per-OEM package (`linux-apps-<platform>-<project>-<oem>`), dpkg replaces it automatically via the declared Breaks/Conflicts/Replaces.
 
@@ -152,8 +152,12 @@ Note: the ini files are seeded into `/etc/rolling/config_file/` at runtime (post
 - version 1.0.4<br>
   Fixed several known issues.<br>
 - version 1.0.5<br>
-  Comply with Debian policy: each service ships its own binary redistribution
+  Comply with Debian policy: each service ships its own binary redistribution license with size and SHA-256 digests.<br>
 - version 1.0.6<br>
-  Remove derived source code of dimdecode and add redistribution license statement.<br>
+  Remove derived source code of dmidecode and add redistribution license statement.<br>
 - version 1.0.7<br>
   Read DMI information via sysfs instead of invoking dmidecode.<br>
+- version 1.0.8<br>
+  Upgrade progress is now reported via D-Bus desktop notifications instead of launching zenity as root across user sessions.<br>
+  Dropped unused features (e.g. fwupd); shell command concatenation was replaced by direct argv execution or in-process file I/O.<br>
+  Added rw350r's external command dependencies to the dependency list.<br>

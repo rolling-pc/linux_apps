@@ -1,0 +1,52 @@
+.\" Copyright (C) 2025-2026, Rolling Wireless S.a.r.l.
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.TH ROLLING_NOTIFY_AGENT 1 "2026-12-16" "rolling-linux 2.1.11" "Rolling WWAN Services Manual"
+.SH NAME
+rolling_notify_agent \- user\-session notification agent for the Rolling Linux apps
+.SH SYNOPSIS
+.B /usr/bin/rolling_notify_agent
+.SH DESCRIPTION
+.B rolling_notify_agent
+displays the firmware upgrade notifications broadcast by
+.BR rolling_helper (8)
+in the user's desktop session.  It subscribes on the system bus to the
+.B UserNotification
+signal sent by
+.B com.rolling.helper
+and forwards each notification to the desktop notification service
+.RB ( org.freedesktop.Notifications )
+through the user's session bus.
+.PP
+The agent runs as the logged\-in user, not as root, and is started
+automatically in each desktop session by XDG autostart through the
+symlink
+.IR /etc/xdg/autostart/rolling\-notify\-agent.desktop .
+It is not a systemd system service and is not normally started by hand.
+If the system bus connection closes, the agent reconnects automatically.
+.PP
+The notification text is sanitized before it is passed to the desktop
+notification service.
+.SH OPTIONS
+.B rolling_notify_agent
+takes no command\-line options; it is started by the desktop session.
+.SH FILES
+.TP
+.I /usr/share/linux\-apps/rolling_notify_agent_service/rolling\-notify\-agent.desktop
+Desktop entry shipped by the package and used as the XDG autostart
+target.
+.TP
+.I /etc/xdg/autostart/rolling\-notify\-agent.desktop
+Symlink to the shipped desktop entry, created by the package
+post\-install script; removed on package removal.
+.TP
+.I /usr/share/dbus\-1/system.d/com.rolling.helper.conf
+D\-Bus system bus policy for the
+.B com.rolling.helper
+name, including the rules for the
+.B UserNotification
+signal.
+.SH SEE ALSO
+.BR rolling_helper (8),
+.BR rolling_config (8),
+.BR rolling_flash (8),
+.BR rolling_ma (8)

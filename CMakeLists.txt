@@ -199,28 +199,39 @@ macro(rolling_linux_configure_deb_package)
     # land where the maintainer scripts and unit files expect them.
     set(CPACK_PACKAGING_INSTALL_PREFIX "/")
 
-    # Third-party shared libraries (glib, libxml2, fwupd, mbim, udev, ...)
-    # are resolved from the system at run time via the declared package
+    # Third-party shared libraries (glib, libxml2, mbim, udev, ...) are
+    # resolved from the system at run time via the declared package
     # dependencies below -- no private copies are bundled and the staged
     # binaries are not modified at packaging time (Debian UpstreamGuide:
     # "Do not include third-party code").  Direct NEEDED entries of the
     # prebuilt binaries (verified with ldd):
     #   rolling_config : glib, libxml2
-    #   rolling_flash  : glib, libxml2, libfwupd
-    #   rolling_helper : glib, libmbim-glib, libudev, libstdc++
+    #   rolling_flash  : glib, libxml2 
+    #   rolling_helper : glib, libmbim-glib, libudev, libstdc++ (C++)
     #   rolling_ma     : glib, libmbim-glib, libmm-glib
     #                    (reads the SMBIOS SKU Number from the sysfs
     #                    attribute /sys/class/dmi/id/product_sku at run
     #                    time; no external tool is invoked)
-    # The SONAME-encoded package names (libxml2-16, libfwupd3,
-    # libmbim-glib4, ...) match Ubuntu 26.04; re-check them against the
-    # target release's package database when that changes.
+    # External tools invoked via argv-style spawn (no shell): mmcli,
+    # nmcli, systemctl, udevadm, lspci, unzip.  Their provider packages
+    # are declared below (Debian Policy 11.1: dependencies must cover
+    # everything the package invokes at run time).
+    # Maintainer scripts additionally invoke pkill (procps) and awk
+    # (mawk); setsid comes from util-linux and start-stop-daemon from
+    # dpkg, which are Essential packages and therefore not declared.
+    # rolling_helper claims a name on the system D-Bus and installs a
+    # system bus policy, so the system bus daemon is required as well.
+    # fwupd is not a dependency: the quirk is linked into fwupd's
+    # directory only if fwupd is already installed.
+    # The SONAME-encoded package names (libxml2-16, libmbim-glib4,
+    # libglib2.0-0t64, ...) match Ubuntu 26.04 (t64 transition); re-check
+    # them against the target release's package database when that changes.
     #
     # init-system-helpers provides deb-systemd-helper / deb-systemd-invoke,
     # which the maintainer scripts use instead of raw systemctl
     # (Policy 9.3.x, upstream review 2026-11).
     set(_rolling_deb_runtime_depends
-        "init-system-helpers, libc6, modemmanager, libmm-glib0, libglib2.0-0, libxml2-16, libfwupd3, libmbim-glib4 (>= 1.18), libudev1, libstdc++6, libgcc-s1")
+        "init-system-helpers, libc6, libstdc++6, modemmanager, libmm-glib0, libglib2.0-0t64, libxml2-16, libmbim-glib4 (>= 1.18), libudev1, pciutils, unzip, network-manager, udev, systemd, procps, mawk, default-dbus-system-bus")
     set(CPACK_DEBIAN_PACKAGE_DEPENDS "${_rolling_deb_runtime_depends}")
     message(STATUS "Debian package depends: ${CPACK_DEBIAN_PACKAGE_DEPENDS}")
 endmacro()
@@ -357,7 +368,7 @@ set(deb_soft_dirs "${PROJECT_BINARY_DIR}/release/dpkg")
 
                         # Manual pages (Debian Policy 12.1): the "install"
                         # helper stages them pre-gzipped under
-                        # usr/share/man/man{5,8}, so a plain directory copy
+                        # usr/share/man/man{1,5,8}, so a plain directory copy
                         # with USE_SOURCE_PERMISSIONS (0644 after
                         # normalize_permissions) is enough.
                         install(DIRECTORY "${deb_soft_dirs}/usr/share/man/"
@@ -397,7 +408,7 @@ set(deb_soft_dirs "${PROJECT_BINARY_DIR}/release/dpkg")
                             set(CPACK_RPM_PACKAGE_ARCHITECTURE "x86_64")
                             set(CPACK_RPM_PACKAGE_GROUP "Applications/Internet")
                             set(CPACK_RPM_PACKAGE_DESCRIPTION "WWAN Linux apps")
-                            set(CPACK_RPM_PACKAGE_LICENSE "LGPL-2.1 AND GPL-2.0")
+                            set(CPACK_RPM_PACKAGE_LICENSE "LGPL-2.1-or-later")
                             set(CPACK_RPM_PRE_INSTALL_SCRIPT_FILE "${PROJECT_DEB_CONTROL_PREINST}")
                             set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${PROJECT_DEB_CONTROL_POSTINST}")
                             set(CPACK_RPM_PRE_UNINSTALL_SCRIPT_FILE "${PROJECT_DEB_CONTROL_PRERM}")

@@ -1,0 +1,44 @@
+========================================================================
+LICENSE for rolling_notify_agent
+========================================================================
+
+Copyright (C) 2025-2026 Rolling Wireless S.a.r.l.
+
+rolling_notify_agent is the user-session notification agent of this
+project.  rolling_helper broadcasts firmware upgrade notifications as a
+D-Bus signal on the system bus; this agent runs in the user's desktop
+session (started by XDG autostart) and displays them.
+
+This program is free software; you can redistribute it and/or modify it
+under the terms of the GNU Lesser General Public License as published
+by the Free Software Foundation; either version 2.1 of the License, or
+(at your option) any later version.  The full text of the license is
+reproduced in "SECTION A: GNU LESSER GENERAL PUBLIC LICENSE VERSION
+2.1" of the top-level LICENSE file (kept verbatim in COPYING).
+Redistribution of the unmodified binary without providing the
+corresponding source is additionally permitted by the "Rolling
+Wireless Binary Redistribution Permission" in SECTION C of the
+top-level LICENSE file.
+
+This directory ships the binary in executable form only: the
+translation units it was built from are not published in this
+repository.  Verify a redistributed copy against the digest below to
+establish that it is unmodified.
+
+    File                                            Size (bytes)  SHA-256
+    ----------------------------------------------------------------------
+    rolling_notify_agent                                    17424  80799308ffb401506e25461f9a6d096d90afc22117416de7a5e5ae464fe13e9f
+
+    Installed by the package as:
+        /usr/bin/rolling_notify_agent
+    Started in each user session via the symlink:
+        /etc/xdg/autostart/rolling-notify-agent.desktop
+
+Third-party notice: rolling_notify_agent does not incorporate any
+third-party source code in static form; its dependencies (glib, gio)
+are dynamically linked at run time and provided by the declared Debian
+package dependencies.
+
+========================================================================
+SPDX-License-Identifier: LGPL-2.1-or-later
+========================================================================

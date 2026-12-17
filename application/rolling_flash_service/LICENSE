@@ -26,7 +26,7 @@ establish that it is unmodified.
 
     File                                            Size (bytes)  SHA-256
     ----------------------------------------------------------------------
-    rolling_flash                                        197888      4a06a2188bcb29c91bf6060b9bc165243ccc274443cfbda6f54c75e452b18f2e
+    rolling_flash                                        197864      e5db1c868db4729cb31ee080d15ddf2d1873fdce97813de2dc174e637ae05455
 
     Installed by the package as:
         /usr/bin/rolling_flash
@@ -38,6 +38,14 @@ routines of the safeclib API).  The MIT license applies to that
 incorporated code; the MIT copyright notice and permission text are
 reproduced in the copyright file of the Debian package
 (/usr/share/doc/<binary-package-name>/copyright).
+
+The SMBIOS type-133 record is obtained by walking the raw SMBIOS
+structure table exported by the kernel at
+/sys/firmware/dmi/tables/DMI, using only the structure layout defined
+by the DMTF SMBIOS specification; standard fields are read from
+/sys/class/dmi/id/*.  No dmidecode source code, header or data
+structure is used, linked, or derived from, and the binary invokes no
+external DMI tool.
 
 ========================================================================
 SPDX-License-Identifier: LGPL-2.1-or-later

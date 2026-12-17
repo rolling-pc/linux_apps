@@ -14,6 +14,7 @@
 # * Copyright (C) 2025-2026, Rolling Wireless S.a.r.l.
 # */
 
-# Binary-only tree: all four services ship as prebuilt executables
-# (application/<service>/rolling_<name>).  There is nothing to compile here;
-# packaging is driven by the root CMakeLists.txt and the `install` script.
+# Binary-only tree: all four services and the user-session notification agent
+# ship as prebuilt executables (application/<service>/rolling_<name>).  There
+# is nothing to compile here; packaging is driven by the root CMakeLists.txt
+# and the `install` script.

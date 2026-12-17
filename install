@@ -24,6 +24,11 @@ CONFIG_SERVICE_APP_DIR="${APP_DIR}/rolling_config_service"
 CONFIG_SERVICE_APP_PATH="${APP_DIR}/rolling_config_service/rolling_config"
 FLASH_SERVICE_APP_PATH="${APP_DIR}/rolling_flash_service/rolling_flash"
 FLASH_SERVICE_APP_DIR="${APP_DIR}/rolling_flash_service"
+# User-session notification agent (single binary, OEM-independent).  It ships
+# with the helper and displays the firmware-upgrade notifications broadcast by
+# rolling_helper on the system bus.
+NOTIFY_AGENT_SERVICE_APP_DIR="${APP_DIR}/rolling_notify_agent_service"
+NOTIFY_AGENT_APP_PATH="${APP_DIR}/rolling_notify_agent_service/rolling_notify_agent"
 MA_SERVICE_COMMON_LIB="${basedir}/binary_deb/common_lib"
 # rolling_ma ships as a prebuilt binary next to its (unpublished) sources.
 # The CMake build output is preferred when the sources are ever added.
@@ -209,6 +214,15 @@ function copy_file_to_deb_directory()
             fi
         done
         create_helper_dispatcher ${DEB_BIN_DIR}/rolling_helper
+        # User-session notification agent (OEM-independent, one binary).
+        if [ -f "${NOTIFY_AGENT_APP_PATH}" ]; then
+            cp -f "${NOTIFY_AGENT_APP_PATH}" ${DEB_BIN_DIR}/rolling_notify_agent
+            chmod 755 ${DEB_BIN_DIR}/rolling_notify_agent
+            echo "packaged rolling_notify_agent"
+        else
+            echo "ERROR: rolling_notify_agent missing: ${NOTIFY_AGENT_APP_PATH}" >&2
+            exit 1
+        fi
     fi
 
     if [ "yes" == "${BUILD_MA}" ]; then
@@ -273,17 +287,43 @@ function create_helper_conf()
  \"-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN\"
  \"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd\">
 <busconfig>
-  <!-- This config allows anyone to control mcdm -->
+  <!-- This config allows anyone to control com.rolling.helper -->
 
   <policy context=\"default\">
     <allow send_destination=\"com.rolling.helper\"/>
+    <!-- Firmware upgrade notifications: rolling_helper broadcasts the
+         UserNotification signal on the system bus; the per-user
+         rolling_notify_agent receives it. -->
+    <allow receive_type=\"signal\" receive_sender=\"com.rolling.helper\"/>
   </policy>
 
   <policy user=\"root\">
     <allow own=\"com.rolling.helper\"/>
+    <allow send_type=\"signal\"/>
   </policy>
 </busconfig>" > $1/com.rolling.helper.conf
     chmod 644 $1/com.rolling.helper.conf
+}
+
+# The notification agent runs in the user's desktop session (started by XDG
+# autostart) and displays the firmware-upgrade notifications broadcast by
+# rolling_helper on the system bus.  Like the fwupd quirk and the FCC unlock
+# scripts, the real file ships under /usr/share/linux-apps; the postinst only
+# links it into /etc/xdg/autostart (nothing is staged under /etc).
+function create_notify_agent_desktop()
+{
+    mkdir -p "$1"
+    cat > "$1/rolling-notify-agent.desktop" <<'NOTIFY_AGENT_DESKTOP_EOF'
+[Desktop Entry]
+Type=Application
+Name=Rolling Notify Agent
+Comment=Show firmware upgrade notifications in the user session
+Exec=/usr/bin/rolling_notify_agent
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+NOTIFY_AGENT_DESKTOP_EOF
+    chmod 644 "$1/rolling-notify-agent.desktop"
 }
 
 function create_config_service()
@@ -377,8 +417,14 @@ Restart=on-abort
 Type=simple
 User=root
 
-# Same safe hardening subset as rolling_config.service.
+# Same safe hardening subset as rolling_config.service.  ProtectHome=yes is
+# safe: the helper no longer connects to the user session bus
+# (/run/user/<uid>/bus).  Upgrade notifications are broadcast as a D-Bus
+# signal on the system bus and displayed by the per-user rolling_notify_agent
+# (XDG autostart).  NoNewPrivileges=yes: the helper spawns external tools
+# (mmcli, nmcli, ...) directly, never through privileged wrappers.
 ProtectHome=yes
+NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectClock=yes
 ProtectHostname=yes
@@ -587,7 +633,15 @@ function stage_man_pages()
 {
     local man_src="${basedir}/man"
     local page
-    mkdir -p ${DEB_SOFT_DIRS}/usr/share/man/man8 ${DEB_SOFT_DIRS}/usr/share/man/man5
+    mkdir -p ${DEB_SOFT_DIRS}/usr/share/man/man1 ${DEB_SOFT_DIRS}/usr/share/man/man8 ${DEB_SOFT_DIRS}/usr/share/man/man5
+    for page in rolling_notify_agent; do
+        if [ ! -f "${man_src}/${page}.1" ]; then
+            echo "ERROR: missing man page ${man_src}/${page}.1" >&2
+            exit 1
+        fi
+        cp -f "${man_src}/${page}.1" ${DEB_SOFT_DIRS}/usr/share/man/man1/
+        gzip -9 -n ${DEB_SOFT_DIRS}/usr/share/man/man1/${page}.1
+    done
     for page in rolling_config rolling_flash rolling_helper rolling_ma; do
         if [ ! -f "${man_src}/${page}.8" ]; then
             echo "ERROR: missing man page ${man_src}/${page}.8" >&2
@@ -604,7 +658,7 @@ function stage_man_pages()
         cp -f "${man_src}/${page}.5" ${DEB_SOFT_DIRS}/usr/share/man/man5/
         gzip -9 -n ${DEB_SOFT_DIRS}/usr/share/man/man5/${page}.5
     done
-    echo "man pages staged: man8 $(ls ${DEB_SOFT_DIRS}/usr/share/man/man8 | wc -l), man5 $(ls ${DEB_SOFT_DIRS}/usr/share/man/man5 | wc -l)"
+    echo "man pages staged: man1 $(ls ${DEB_SOFT_DIRS}/usr/share/man/man1 | wc -l), man8 $(ls ${DEB_SOFT_DIRS}/usr/share/man/man8 | wc -l), man5 $(ls ${DEB_SOFT_DIRS}/usr/share/man/man5 | wc -l)"
 }
 
 function create_and_install()
@@ -620,6 +674,7 @@ function create_and_install()
     fi
     if [ "yes" == "${BUILD_HELPER}" ]; then
         create_helper_service ${DEB_SOFT_DIRS}/usr/lib/systemd/system/
+        create_notify_agent_desktop ${DEB_SHARE_DIR}/rolling_notify_agent_service
     fi
     if [ "yes" == "${BUILD_CONFIG}" ] || [ "yes" == "${BUILD_FLASH}" ]; then
         # ini seeding: no /etc staging (the ini files are runtime-seeded, not

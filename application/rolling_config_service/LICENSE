@@ -26,7 +26,7 @@ establish that it is unmodified.
 
     File                                            Size (bytes)  SHA-256
     ----------------------------------------------------------------------
-    rolling_config                                       195296      f3f58e1cf6552077f0412140d3d1da2caf5b425c37668932d0c1beafa84a1b6a
+    rolling_config                                       200072      e5a8fd37451eb63f2c0e0266f452a395a104d0b00eede7513792c842b229e8a3
 
     Installed by the package as:
         /usr/bin/rolling_config
@@ -38,6 +38,14 @@ it uses to parse rwwwanConfig.ini).  The MIT license applies to that
 incorporated code; the MIT copyright notice and permission text are
 reproduced in the copyright file of the Debian package
 (/usr/share/doc/<binary-package-name>/copyright).
+
+The SMBIOS type-133 record is obtained by walking the raw SMBIOS
+structure table exported by the kernel at
+/sys/firmware/dmi/tables/DMI, using only the structure layout defined
+by the DMTF SMBIOS specification; standard fields are read from
+/sys/class/dmi/id/*.  No dmidecode source code, header or data
+structure is used, linked, or derived from, and the binary invokes no
+external DMI tool.
 
 ========================================================================
 SPDX-License-Identifier: LGPL-2.1-or-later

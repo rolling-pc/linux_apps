@@ -26,7 +26,7 @@ unmodified.
 
     File                                            Size (bytes)  SHA-256
     ----------------------------------------------------------------------
-    rolling_ma                                             73128      4b7af0a478d54c17ceb71abe98f35739397175a51124da407e28ec780f20be72
+    rolling_ma                                             73128      7990740a38a2cbfb30b26cd7fc54356317b5876dfc41dc8aef2025861cbfc9c4
 
     Installed by the package as:
         /usr/bin/rolling_ma

@@ -52,6 +52,11 @@ FCC_SRC_DIR="/usr/share/linux-apps/rolling_ma_service/fcc-unlock.d"
 QUIRK_SRC="/usr/share/linux-apps/fwupd/quirks.d/rolling-linux-apps.quirk"
 FWUPD_QUIRK_DIR="/usr/share/fwupd/quirks.d"
 FWUPD_QUIRK_FILE="${FWUPD_QUIRK_DIR}/rolling-linux-apps.quirk"
+# Notification agent: real desktop file ships under /usr/share/linux-apps,
+# only the XDG autostart symlink is created here.
+NOTIFY_AGENT_DESKTOP_SRC="/usr/share/linux-apps/rolling_notify_agent_service/rolling-notify-agent.desktop"
+AUTOSTART_DIR="/etc/xdg/autostart"
+NOTIFY_AGENT_AUTOSTART_FILE="${AUTOSTART_DIR}/rolling-notify-agent.desktop"
 
 case "$1" in
     configure)
@@ -68,7 +73,7 @@ esac
 # The executables are shipped 0755; re-assert it in case an operator or an
 # archive extraction dropped the bit.
 fix_modes() {
-    for f in /usr/bin/rolling_ma; do
+    for f in /usr/bin/rolling_ma /usr/bin/rolling_notify_agent; do
         if [ -f "$f" ]; then
             chmod 0755 "$f"
         fi
@@ -110,6 +115,17 @@ install_fwupd_quirk() {
     if [ -d /run/systemd/system ]; then
         deb-systemd-invoke try-restart fwupd.service 2>/dev/null || true
     fi
+    return 0
+}
+
+# The notification agent is started per user session by XDG autostart.  Like
+# the fwupd quirk above, only a symlink into the consuming directory is
+# created here; the real file is dpkg-owned under /usr/share/linux-apps.
+install_notify_agent_autostart() {
+    [ -f "$NOTIFY_AGENT_DESKTOP_SRC" ] || return 0
+
+    mkdir -p "$AUTOSTART_DIR"
+    ln -sfn "$NOTIFY_AGENT_DESKTOP_SRC" "$NOTIFY_AGENT_AUTOSTART_FILE"
     return 0
 }
 
@@ -160,6 +176,65 @@ start_services() {
     return 0
 }
 
+# rolling_notify_agent 是用户会话级进程，随 XDG autostart 只在图形会话
+# 启动时拉起一次。在已经运行的桌面会话里执行 dpkg -i 不会触发 autostart，
+# 因此这里主动在活动的图形会话中启动/重启它；autostart 仍作为后续登录兜底。
+stop_notify_agent() {
+    _uid="$1"
+    _user="$2"
+    [ -x /usr/bin/rolling_notify_agent ] || return 0
+    [ -n "$_user" ] || return 0
+
+    if command -v start-stop-daemon >/dev/null 2>&1; then
+        start-stop-daemon --stop --quiet --oknodo \
+            --user "$_user" \
+            --exec /usr/bin/rolling_notify_agent \
+            --retry TERM/5/KILL/5 || true
+    elif command -v pkill >/dev/null 2>&1; then
+        pkill -TERM -u "$_uid" -f '/usr/bin/rolling_notify_agent' >/dev/null 2>&1 || true
+    fi
+    return 0
+}
+
+start_notify_agent() {
+    [ -x /usr/bin/rolling_notify_agent ] || return 0
+    [ -d /run/systemd/system ] || return 0
+    command -v loginctl >/dev/null 2>&1 || return 0
+    command -v start-stop-daemon >/dev/null 2>&1 || return 0
+    command -v setsid >/dev/null 2>&1 || return 0
+
+    seen=""
+    sessions=$(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}')
+    for sid in $sessions; do
+        state=$(loginctl show-session "$sid" -p State --value 2>/dev/null || true)
+        case "$state" in
+            active|online) ;;
+            *) continue ;;
+        esac
+        type=$(loginctl show-session "$sid" -p Type --value 2>/dev/null || true)
+        case "$type" in
+            x11|wayland) ;;
+            *) continue ;;
+        esac
+        uid=$(loginctl show-session "$sid" -p User --value 2>/dev/null || true)
+        user=$(loginctl show-session "$sid" -p Name --value 2>/dev/null || true)
+        [ -n "$uid" ] && [ -n "$user" ] || continue
+        [ -d "/run/user/$uid" ] || continue
+        case " $seen " in
+            *" $uid "*) continue ;;
+        esac
+        seen="$seen $uid"
+
+        stop_notify_agent "$uid" "$user"
+        XDG_RUNTIME_DIR="/run/user/$uid" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+        setsid -f start-stop-daemon --start --background --chuid "$user" \
+            --exec /usr/bin/rolling_notify_agent \
+            </dev/null >/dev/null 2>&1 || true
+    done
+    return 0
+}
+
 # Seed the OEM-matching ini files into /etc/rolling/config_file (best
 # effort: a real machine has a DMI vendor, an image-build chroot does not --
 # the rolling_seed_config.service oneshot re-runs this at first boot).
@@ -179,8 +254,9 @@ install -d -m 0755 /var/lib/rolling/run
 install -d -m 0755 /var/lib/rolling/rolling_fw_pkg
 
 install_fwupd_quirk
+install_notify_agent_autostart
 seed_oem_config
 enable_services
 start_services
-
+start_notify_agent
 exit 0

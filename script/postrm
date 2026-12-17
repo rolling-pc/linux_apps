@@ -37,6 +37,7 @@ SERVICE_UNITS="rolling_helper rolling_config rolling_flash rolling_seed_config"
 FCC_IDS="14c3:4d75 2cb7:01a2 2cb7:0301 413c:8209 413c:8211 413c:8213 413c:8215"
 MM_DROPIN="/etc/systemd/system/ModemManager.service.d/50-rolling-linux-apps.conf"
 FWUPD_QUIRK_FILE="/usr/share/fwupd/quirks.d/rolling-linux-apps.quirk"
+NOTIFY_AGENT_AUTOSTART_FILE="/etc/xdg/autostart/rolling-notify-agent.desktop"
 
 case "$1" in
     remove|purge)
@@ -65,6 +66,7 @@ remove_runtime_files() {
     done
 
     rm -f "$FWUPD_QUIRK_FILE" 2>/dev/null || true
+    rm -f "$NOTIFY_AGENT_AUTOSTART_FILE" 2>/dev/null || true
     rm -f "$MM_DROPIN" 2>/dev/null || true
     rmdir /etc/systemd/system/ModemManager.service.d 2>/dev/null || true
     return 0
