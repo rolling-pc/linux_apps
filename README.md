@@ -161,7 +161,7 @@ Note: the ini files are seeded into `/etc/rolling/config_file/` at runtime (post
   Upgrade progress is now reported via D-Bus desktop notifications instead of launching zenity as root across user sessions.<br>
   Dropped unused features (e.g. fwupd); shell command concatenation was replaced by direct argv execution or in-process file I/O.<br>
   Added rw350r's external command dependencies to the dependency list.<br>
-- version 1.0.8<br>
+- version 1.0.9<br>
   rolling_helper no longer toggles targets such as sleep.target via systemctl mask/unmask; it now calls org.freedesktop.login1.Manager.Inhibit to acquire a logind sleep inhibition lock instead.<br>
   Shell commands that still contained interpolation have been replaced with iteration over /sys/bus/pci/devices or opendir("/dev").<br>
   rolling_notify_agent is no longer started/stopped in the user session by the maintenance script; it is now launched at login via XDG autostart, and the previously running instance keeps running across upgrades.<br>
