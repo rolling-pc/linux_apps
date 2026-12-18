@@ -27,7 +27,7 @@ establish that it is unmodified.
 
     File                                            Size (bytes)  SHA-256
     ----------------------------------------------------------------------
-    rolling_notify_agent                                    17424  80799308ffb401506e25461f9a6d096d90afc22117416de7a5e5ae464fe13e9f
+    rolling_notify_agent                                    17544  473b641c37f1d6545e9dd6f6ada4a21542b77320caadf3a088d81ec98b298b41
 
     Installed by the package as:
         /usr/bin/rolling_notify_agent

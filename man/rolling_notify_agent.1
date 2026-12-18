@@ -23,6 +23,10 @@ symlink
 .IR /etc/xdg/autostart/rolling\-notify\-agent.desktop .
 It is not a systemd system service and is not normally started by hand.
 If the system bus connection closes, the agent reconnects automatically.
+The package maintainer scripts never start or stop the agent.  An already
+running instance keeps serving across package upgrades, and the next
+desktop login starts the new instance; the agent is stopped only when the
+package is removed.
 .PP
 The notification text is sanitized before it is passed to the desktop
 notification service.

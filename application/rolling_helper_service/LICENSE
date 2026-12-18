@@ -27,8 +27,8 @@ establish that it is unmodified.
 
     File                                            Size (bytes)  SHA-256
     ----------------------------------------------------------------------
-    helper_set/rw350r_dell/rolling_helper                 310400      8fcf4155d048921d62ce6d26973a190c9acfe3b42e9386d4e882ea05d027fb29
-    helper_set/rw350r_lenovo/rolling_helper               310408      82e56cea2eb8c117a002f6a57c4a1f59a4f47d61a5f9a9deffada5353d591a59
+    helper_set/rw350r_dell/rolling_helper                 311152      7de1e5195bbc2a6566f1fd4db87611f6476d1c7e327e42ff0c1fd63bf5f45571
+    helper_set/rw350r_lenovo/rolling_helper               311152      b87d2424a2fa9c1ab3dbffe140a6e266aa05006c99c183921a7f1e62698de083
 
     Installed by the package as:
         /usr/bin/rolling_helper (DMI vendor dispatcher)

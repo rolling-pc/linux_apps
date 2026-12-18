@@ -212,13 +212,22 @@ macro(rolling_linux_configure_deb_package)
     #                    (reads the SMBIOS SKU Number from the sysfs
     #                    attribute /sys/class/dmi/id/product_sku at run
     #                    time; no external tool is invoked)
-    # External tools invoked via argv-style spawn (no shell): mmcli,
-    # nmcli, systemctl, udevadm, lspci, unzip.  Their provider packages
-    # are declared below (Debian Policy 11.1: dependencies must cover
-    # everything the package invokes at run time).
-    # Maintainer scripts additionally invoke pkill (procps) and awk
-    # (mawk); setsid comes from util-linux and start-stop-daemon from
-    # dpkg, which are Essential packages and therefore not declared.
+    # External tools invoked at run time (argv-style spawn, no shell):
+    #   rolling_flash        : mmcli and ModemManager (modemmanager),
+    #                          nmcli (network-manager), systemctl (systemd),
+    #                          udevadm (udev), lspci (pciutils), unzip (unzip)
+    #   rolling_config       : none (reads sysfs/DMI nodes directly)
+    #   rolling_helper       : none (reads sysfs nodes directly; uses D-Bus
+    #                          logind/notification and msgctl/uname syscalls)
+    #   rolling_ma           : none (reads sysfs/DMI nodes directly)
+    #   rolling_notify_agent : none (D-Bus only)
+    # The popen()/system()-based LVFS download path (rolling_flash_download.c)
+    # is not compiled for rw350r.  Provider packages are declared below
+    # (Debian Policy 11.1: dependencies must cover everything the package
+    # invokes at run time).
+    # Maintainer scripts only use start-stop-daemon (dpkg, Essential) and
+    # deb-systemd-helper / deb-systemd-invoke (init-system-helpers, declared
+    # below); no other external tools are invoked.
     # rolling_helper claims a name on the system D-Bus and installs a
     # system bus policy, so the system bus daemon is required as well.
     # fwupd is not a dependency: the quirk is linked into fwupd's
@@ -231,7 +240,7 @@ macro(rolling_linux_configure_deb_package)
     # which the maintainer scripts use instead of raw systemctl
     # (Policy 9.3.x, upstream review 2026-11).
     set(_rolling_deb_runtime_depends
-        "init-system-helpers, libc6, libstdc++6, modemmanager, libmm-glib0, libglib2.0-0t64, libxml2-16, libmbim-glib4 (>= 1.18), libudev1, pciutils, unzip, network-manager, udev, systemd, procps, mawk, default-dbus-system-bus")
+        "init-system-helpers, libc6, libstdc++6, modemmanager, libmm-glib0, libglib2.0-0t64, libxml2-16, libmbim-glib4 (>= 1.18), libudev1, pciutils, unzip, network-manager, udev, systemd, default-dbus-system-bus")
     set(CPACK_DEBIAN_PACKAGE_DEPENDS "${_rolling_deb_runtime_depends}")
     message(STATUS "Debian package depends: ${CPACK_DEBIAN_PACKAGE_DEPENDS}")
 endmacro()

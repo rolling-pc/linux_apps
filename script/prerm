@@ -76,25 +76,19 @@ if [ "$1" = "remove" ]; then
     [ -n "$units" ] && deb-systemd-helper disable $units 2>/dev/null || true
 fi
 
-# rolling_notify_agent 是用户会话级进程，不受上面的 systemd 服务停止逻辑
-# 管理；需要在二进制被删除/替换前停掉所有实例，升级时由 postinst 重新拉起。
-# 优先用 start-stop-daemon --exec 按实际可执行文件（inode）匹配，避免 pkill -f
-# 误杀命令行中包含该路径的其他进程，并等待旧实例真正退出，防止新旧实例
-# 并存重复发送通知。
-stop_notify_agent() {
-    [ -x /usr/bin/rolling_notify_agent ] || return 0
-
-    if command -v start-stop-daemon >/dev/null 2>&1; then
-        start-stop-daemon --stop --quiet --oknodo \
-            --exec /usr/bin/rolling_notify_agent \
-            --retry TERM/5/KILL/5 || true
-    elif command -v pkill >/dev/null 2>&1; then
-        pkill -TERM -f '/usr/bin/rolling_notify_agent' >/dev/null 2>&1 || true
-    fi
-    return 0
-}
-
-stop_notify_agent
-
+# rolling_notify_agent is a per-user-session process and is not managed by the
+# systemd service handling above.  It is stopped only on remove: prerm runs
+# before the binary is deleted, so start-stop-daemon --exec can still match the
+# current executable (by inode).  On upgrade it is left running (the D-Bus
+# signal interface is unchanged, so the old instance can briefly coexist with
+# the new one); the new instance is started by XDG autostart at the next login.
+# No pkill -f fallback is used, to avoid killing unrelated processes whose
+# command line happens to contain this path.
+if [ "$1" = "remove" ] && [ -x /usr/bin/rolling_notify_agent ] \
+   && command -v start-stop-daemon >/dev/null 2>&1; then
+    start-stop-daemon --stop --quiet --oknodo \
+        --exec /usr/bin/rolling_notify_agent \
+        --retry TERM/5/KILL/5 || true
+fi
 
 exit 0

@@ -319,6 +319,7 @@ Type=Application
 Name=Rolling Notify Agent
 Comment=Show firmware upgrade notifications in the user session
 Exec=/usr/bin/rolling_notify_agent
+TryExec=/usr/bin/rolling_notify_agent
 Terminal=false
 NoDisplay=true
 X-GNOME-Autostart-enabled=true

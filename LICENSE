@@ -657,16 +657,16 @@ MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 Appendix A: covered Binaries (size in bytes / SHA-256)
 ------------------------------------------------------
     application/rolling_config_service/rolling_config
-        200072   e5a8fd37451eb63f2c0e0266f452a395a104d0b00eede7513792c842b229e8a3
+        199992   b1d0ba1aa8f8dbdbb4aa092768757f63836b76a868aa887906d586c7f1070de3
     application/rolling_flash_service/rolling_flash
         197864   e5db1c868db4729cb31ee080d15ddf2d1873fdce97813de2dc174e637ae05455
     application/rolling_helper_service/helper_set/rw350r_dell/rolling_helper
-        310400   8fcf4155d048921d62ce6d26973a190c9acfe3b42e9386d4e882ea05d027fb29
+        311152   7de1e5195bbc2a6566f1fd4db87611f6476d1c7e327e42ff0c1fd63bf5f45571
     application/rolling_helper_service/helper_set/rw350r_lenovo/rolling_helper
-        310408   82e56cea2eb8c117a002f6a57c4a1f59a4f47d61a5f9a9deffada5353d591a59
+        311152   b87d2424a2fa9c1ab3dbffe140a6e266aa05006c99c183921a7f1e62698de083
     application/rolling_ma_service/rolling_ma
          73128   7990740a38a2cbfb30b26cd7fc54356317b5876dfc41dc8aef2025861cbfc9c4
     application/rolling_notify_agent_service/rolling_notify_agent
-        17424   80799308ffb401506e25461f9a6d096d90afc22117416de7a5e5ae464fe13e9f
+        17544   473b641c37f1d6545e9dd6f6ada4a21542b77320caadf3a088d81ec98b298b41
 
 ========================================================================

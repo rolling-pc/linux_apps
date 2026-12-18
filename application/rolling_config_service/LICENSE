@@ -26,7 +26,7 @@ establish that it is unmodified.
 
     File                                            Size (bytes)  SHA-256
     ----------------------------------------------------------------------
-    rolling_config                                       200072      e5a8fd37451eb63f2c0e0266f452a395a104d0b00eede7513792c842b229e8a3
+    rolling_config                                       199992      b1d0ba1aa8f8dbdbb4aa092768757f63836b76a868aa887906d586c7f1070de3
 
     Installed by the package as:
         /usr/bin/rolling_config

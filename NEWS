@@ -30,7 +30,12 @@ Universal multi-OEM package release (Canonical review 2026-11):
   replaces them automatically on upgrade.
 * Add the user-session notification agent rolling_notify_agent
   (/usr/bin/rolling_notify_agent, started in each desktop session via the
-  XDG autostart symlink /etc/xdg/autostart/rolling-notify-agent.desktop).
+  XDG autostart symlink /etc/xdg/autostart/rolling-notify-agent.desktop,
+  which points at the dpkg-owned desktop entry under /usr/share/linux-apps).
+  The maintainer scripts only create and remove this symlink; they never
+  start or stop the agent.  An already running instance keeps serving
+  across package upgrades, and the next desktop login starts the new one;
+  the agent is stopped only when the package is removed.
   rolling_helper now broadcasts firmware upgrade notifications as a D-Bus
   signal on the system bus; the agent displays them in the user's desktop
   session.  rolling_helper.service returns to ProtectHome=yes because the
